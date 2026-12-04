@@ -34,7 +34,7 @@ function CopyableUrl({ label, url }: { label: string; url: string }): React.JSX.
 }
 
 export default function SettingsPage(): React.JSX.Element {
-  const baseUrl = typeof window !== "undefined" ? window.location.origin : "http://localhost:1455";
+  const baseUrl = "http://127.0.0.1:1455";
 
   return (
     <div>
