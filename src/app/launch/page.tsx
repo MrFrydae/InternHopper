@@ -21,7 +21,7 @@ const tools: ToolConfig[] = [
     name: "Claude",
     description: "Anthropic desktop app with proxy routing",
     envVars: [
-      { key: "ANTHROPIC_BASE_URL", value: "http://localhost:1455/api/v1/anthropic" },
+      { key: "ANTHROPIC_BASE_URL", value: "http://127.0.0.1:1455/api/v1/anthropic" },
       { key: "ANTHROPIC_API_KEY", value: "sk-proxy-intern-hopper" },
     ],
   },
@@ -30,7 +30,7 @@ const tools: ToolConfig[] = [
     name: "Codex",
     description: "OpenAI desktop app with proxy routing",
     envVars: [
-      { key: "OPENAI_BASE_URL", value: "http://localhost:1455/api/v1/openai" },
+      { key: "OPENAI_BASE_URL", value: "http://127.0.0.1:1455/api/v1/openai" },
       { key: "OPENAI_API_KEY", value: "sk-proxy-intern-hopper" },
     ],
   },
