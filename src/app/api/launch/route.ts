@@ -3,6 +3,7 @@ import type { NextRequest } from "next/server";
 import { spawn } from "child_process";
 import { existsSync } from "fs";
 import { platform } from "os";
+import { localHost } from "@/lib/local-request";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -23,7 +24,7 @@ const TOOLS: Record<string, ToolDef> = {
   claude: {
     appName: "Claude",
     env: {
-      ANTHROPIC_BASE_URL: "http://localhost:1455/api/v1/anthropic",
+      ANTHROPIC_BASE_URL: "http://127.0.0.1:1455/api/v1/anthropic",
       ANTHROPIC_API_KEY: "sk-proxy-intern-hopper",
     },
     paths: {
@@ -44,7 +45,7 @@ const TOOLS: Record<string, ToolDef> = {
   codex: {
     appName: "Codex",
     env: {
-      OPENAI_BASE_URL: "http://localhost:1455/api/v1/openai",
+      OPENAI_BASE_URL: "http://127.0.0.1:1455/api/v1/openai",
       OPENAI_API_KEY: "sk-proxy-intern-hopper",
     },
     paths: {
@@ -105,11 +106,17 @@ function launchApp(binary: string, env: Record<string, string>, os: SupportedPla
 
 // ── Route ────────────────────────────────────────────────────────────────────
 
-function isToolName(value: unknown): value is string {
-  return typeof value === "string" && value in TOOLS;
+function forbidden(): NextResponse {
+  return NextResponse.json({ error: "Launch is only available from the local app." }, { status: 403 });
 }
 
-export async function GET(): Promise<NextResponse> {
+function isToolName(value: unknown): value is string {
+  return typeof value === "string" && Object.hasOwn(TOOLS, value);
+}
+
+export async function GET(req: NextRequest): Promise<NextResponse> {
+  if (!localHost(req)) return forbidden();
+
   const os = currentPlatform();
   if (!os) {
     return NextResponse.json({ platform: platform(), tools: {} });
@@ -127,6 +134,10 @@ export async function GET(): Promise<NextResponse> {
 }
 
 export async function POST(req: NextRequest): Promise<NextResponse> {
+  const host = localHost(req);
+  // Check the browser's Origin before parsing input or doing any launch work.
+  if (!host || req.headers.get("origin") !== `http://${host}`) return forbidden();
+
   const body = await req.json();
 
   const toolName: unknown = body.tool;
